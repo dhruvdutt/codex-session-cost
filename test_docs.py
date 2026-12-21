@@ -1,0 +1,65 @@
+"""Check the examples that users copy from the public guides."""
+
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import cost  # noqa: E402
+import setup  # noqa: E402
+
+
+class DocsTests(unittest.TestCase):
+    def test_local_links_exist(self):
+        for doc in ROOT.glob("*.md"):
+            for url in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+                if url.startswith("https://"):
+                    continue
+                path, _, anchor = url.partition("#")
+                target = ROOT / path if path else doc
+                with self.subTest(doc=doc.name, url=url):
+                    self.assertTrue(target.is_file())
+                    if doc.name in setup.FILES:
+                        self.assertIn(target.name, setup.FILES)
+                    if anchor:
+                        headings = re.findall(
+                            r"^#+ (.*)$", target.read_text(encoding="utf-8"), re.M
+                        )
+                        self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings])
+
+    def test_custom_examples(self):
+        guide = (ROOT / "GATEWAYS.md").read_text(encoding="utf-8")
+        snippets = re.findall(r"```json\n(.*?)\n```", guide, re.S)
+        self.assertGreaterEqual(len(snippets), 2)
+        book = cost.load_prices(ROOT / "prices.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "prices.json"
+            for snippet in snippets:
+                for section, entries in json.loads(snippet).items():
+                    book[section].update(entries)
+                f.write_text(json.dumps(book), encoding="utf-8")
+                cost.load_prices(f)
+
+    def test_catalog_sample(self):
+        doc = (ROOT / "GATEWAYS.md").read_text(encoding="utf-8")
+        data = doc.split("<<'JSON'\n", 1)[1].split("\nJSON", 1)[0]
+        result = subprocess.run(
+            [sys.executable, "-IB", str(ROOT / "cost.py"), "--check-catalog"],
+            input=data,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        values = json.loads(result.stdout)
+        self.assertEqual(values["available"], ["openai/gpt-6.2-sol"])
+        self.assertEqual(values["unpriced"], ["team-sol"])
+        self.assertEqual(values["ambiguous_route"], ["openai.gpt-6.2-sol"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,14 @@
+Codex Session Cost
+Copyright 2026 Codex Session Cost contributors
+
+This distribution includes a modified version of the create-statusline Python
+starter from OpenAI Codex, licensed under the Apache License, Version 2.0.
+
+OpenAI Codex
+Copyright 2025 OpenAI
+
+Source: https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/skills/src/assets/samples/create-statusline/assets/statusline.py
+
+The changes in footer.py add cost estimation, thread-aware caching, selected
+status fields and a right-aligned estimate. This independent project is not
+affiliated with or endorsed by OpenAI, AWS or any gateway provider.

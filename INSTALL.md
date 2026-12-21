@@ -4,7 +4,7 @@ Use a local Codex client on macOS or Linux and Python 3.9 or newer. Only the Pyt
 
 ## Instructions for Codex
 
-1. Use the source checkout supplied by the user. If it's missing, ask for the repository URL or a local source ZIP. Clone the specified repository into its own folder or extract the ZIP. Never guess the repository from its name or clone into the installation directory.
+1. Use the user's checkout or source ZIP if supplied. Otherwise clone [dhruvdutt/codex-session-cost](https://github.com/dhruvdutt/codex-session-cost) into its own folder outside the installation directory.
 2. For updates, use a fresh download or a clean checkout fast-forwarded from the confirmed upstream. Preserve uncommitted changes. If Git has diverged, stop before changing that checkout and use a separate fresh copy. Do not run the update from the stale installed copy.
 3. Inspect the code, Python version and existing installation. Work from the source folder containing `setup.py`. The destination is `skills/session-cost` inside `CODEX_HOME`, normally `~/.codex`. Run the regular installer once for both clients, or follow [Updating](#updating) if an installation exists.
 4. Check the Desktop hook and [CLI registration](#cli-footer-setup) independently. Preserve existing flags and unrelated configuration. If a client is absent, finish the available parts and say what remains.

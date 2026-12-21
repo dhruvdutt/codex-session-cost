@@ -38,6 +38,9 @@ class DocsTests(unittest.TestCase):
         self.assertEqual(len(prompts), 1)
         for word in ("INSTALL.md", "/statusline", "update"):
             self.assertIn(word, prompts[0])
+        repo = "https://github.com/dhruvdutt/codex-session-cost"
+        self.assertIn(repo, prompts[0].splitlines())
+        self.assertIn(repo, (ROOT / "INSTALL.md").read_text(encoding="utf-8"))
         for link in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", doc):
             self.assertIn(link, setup.FILES)
             self.assertTrue(link.startswith("assets/"))

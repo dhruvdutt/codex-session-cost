@@ -11,11 +11,13 @@ See estimated costs for each turn and its subagents in the **CLI footer** or aft
 Copy this into a local Codex chat on macOS or Linux.
 
 ```text
-Install or update Session Cost for Codex. Use the project checkout if
-available. Otherwise ask me for the repo URL, then clone it.
-Follow INSTALL.md for Desktop and CLI. Check Python, preserve my
-settings and custom prices, and verify the installation. Tell me what
-to approve in Desktop and what to select in /statusline.
+Install or update Session Cost for Codex from
+https://github.com/dhruvdutt/codex-session-cost
+
+Update an existing checkout safely or clone the repo. Follow INSTALL.md
+for Desktop and CLI. Check Python, preserve my settings and custom
+prices, and verify the installation. Tell me what to approve in Desktop
+and what to select in /statusline.
 ```
 
 Ask `$session-cost` for a breakdown. [Setup guide](INSTALL.md) · [Troubleshooting](TROUBLESHOOTING.md)

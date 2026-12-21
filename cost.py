@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
@@ -562,7 +563,11 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
 def money(value):
     if 0 < value < 0.00001:
         return "<$0.00001"
-    return f"${value:,.2f}" if value >= 0.01 else f"${value:.5f}"
+    # Render the reported decimal amount, with half cents rounded up. Keep
+    # sub-cent estimates visible without changing the underlying JSON total.
+    unit = Decimal("0.01") if value >= 0.01 else Decimal("0.00001")
+    rounded = Decimal(str(value)).quantize(unit, rounding=ROUND_HALF_UP)
+    return f"${rounded:,f}"
 
 
 def notice(r):

@@ -357,6 +357,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["components_usd"]["fresh_input"], 0.092)
         self.assertEqual(r["components_usd"]["output"], 0.08)
 
+    def test_display_rounding(self):
+        for value, expected in [
+            (0.285, "$0.29"),
+            (0.28499, "$0.28"),
+            (0.005, "$0.00500"),
+            (0.000001, "<$0.00001"),
+            (1234.125, "$1,234.13"),
+        ]:
+            self.assertEqual(cost.money(value), expected)
+
     def test_boundaries(self):
         self.assertAlmostEqual(
             cost.price(cost.rates_for(MODEL, 272000, ""), 272000, 0, 0, 0), 2.176

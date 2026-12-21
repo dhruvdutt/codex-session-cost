@@ -1,0 +1,282 @@
+{
+  "checked": "2026-12-21",
+  "review_after_days": 60,
+  "unit": "USD per million tokens, Standard",
+  "order": [
+    "input",
+    "cached",
+    "write_30m",
+    "write_12h",
+    "output"
+  ],
+  "models": {
+    "gpt-6.3-astra": [
+      {
+        "from": null,
+        "short": [8,0.4,10,20,40],
+        "above": 272000,
+        "long": [16,0.8,20,40,60],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+      }
+    ],
+    "gpt-6.2-astra": [
+      {
+        "from": null,
+        "short": [8,0.4,10,20,40],
+        "above": 272000,
+        "long": [16,0.8,20,40,60],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra"
+      }
+    ],
+    "gpt-6-astra": [
+      {
+        "from": null,
+        "short": [10,1,12.5,25,50],
+        "above": 272000,
+        "long": [20,2,25,50,75],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6-astra"
+      }
+    ],
+    "gpt-6.2-sol": [
+      {
+        "from": null,
+        "short": [2,0.1,2.5,5,10],
+        "above": 272000,
+        "long": [4,0.2,5,10,15],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
+      }
+    ],
+    "gpt-6.1-sol": [
+      {
+        "from": null,
+        "short": [2,0.1,2.5,5,10],
+        "above": 272000,
+        "long": [4,0.2,5,10,15],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol"
+      }
+    ],
+    "gpt-6-luna": [
+      {
+        "from": null,
+        "short": [0.1,0.01,0.125,0.25,0.5],
+        "above": 272000,
+        "long": [0.2,0.02,0.25,0.5,0.75],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+      }
+    ],
+    "gpt-6.1-terra": [
+      {
+        "from": null,
+        "short": [1,0.05,1.25,2.5,5],
+        "above": 272000,
+        "long": [2,0.1,2.5,5,7.5],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"
+      }
+    ],
+    "gpt-6-sol": [
+      {
+        "from": null,
+        "short": [2,0.2,2.5,5,10],
+        "above": 272000,
+        "long": [4,0.4,5,10,15],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6-sol"
+      }
+    ],
+    "gpt-5.6-luna": [
+      {
+        "from": null,
+        "short": [0.2,0.02,0.25,0.5,1.2],
+        "above": 272000,
+        "long": [0.4,0.04,0.5,1,1.8],
+        "source": "https://developers.openai.com/api/docs/models/gpt-5.6-luna"
+      }
+    ],
+    "gpt-5.6-sol": [
+      {
+        "from": null,
+        "short": [5,0.5,6.25,12.5,30],
+        "above": 272000,
+        "long": [10,1,12.5,25,45],
+        "source": "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
+      }
+    ],
+    "gpt-5.6-terra": [
+      {
+        "from": null,
+        "short": [2,0.2,2.5,5,12],
+        "above": 272000,
+        "long": [4,0.4,5,10,18],
+        "source": "https://developers.openai.com/api/docs/models/gpt-5.6-terra"
+      }
+    ]
+  },
+  "bedrock_route": "auto",
+  "aliases": {},
+  "bedrock": {
+    "gpt-6.3-astra": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-3-astra.html",
+        "regional": {
+          "short": [8.8,0.44,11,44],
+          "long": [17.6,0.88,22,66]
+        },
+        "global": {
+          "short": [8,0.4,10,40],
+          "long": [16,0.8,20,60]
+        }
+      }
+    ],
+    "gpt-6.2-astra": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.html",
+        "regional": {
+          "short": [8.8,0.44,11,44],
+          "long": [17.6,0.88,22,66]
+        },
+        "global": {
+          "short": [8,0.4,10,40],
+          "long": [16,0.8,20,60]
+        }
+      }
+    ],
+    "gpt-6.2-sol": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-sol.html",
+        "regional": {
+          "short": [2.2,0.11,2.75,11],
+          "long": [4.4,0.22,5.5,16.5]
+        },
+        "global": {
+          "short": [2,0.1,2.5,10],
+          "long": [4,0.2,5,15]
+        }
+      }
+    ],
+    "gpt-6.1-sol": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-sol.html",
+        "regional": {
+          "short": [2.2,0.11,2.75,11],
+          "long": [4.4,0.22,5.5,16.5]
+        },
+        "global": {
+          "short": [2,0.1,2.5,10],
+          "long": [4,0.2,5,15]
+        }
+      }
+    ],
+    "gpt-6.1-terra": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-terra.html",
+        "regional": {
+          "short": [1.1,0.055,1.375,5.5],
+          "long": [2.2,0.11,2.75,8.25]
+        },
+        "global": {
+          "short": [1,0.05,1.25,5],
+          "long": [2,0.1,2.5,7.5]
+        }
+      }
+    ],
+    "gpt-6-astra": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-astra.html",
+        "regional": {
+          "short": [11,1.1,13.75,55],
+          "long": [22,2.2,27.5,82.5]
+        },
+        "global": {
+          "short": [10,1,12.5,50],
+          "long": [20,2,25,75]
+        }
+      }
+    ],
+    "gpt-6-luna": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-luna.html",
+        "regional": {
+          "short": [0.11,0.011,0.1375,0.55],
+          "long": [0.22,0.022,0.275,0.825]
+        },
+        "global": {
+          "short": [0.1,0.01,0.125,0.5],
+          "long": [0.2,0.02,0.25,0.75]
+        }
+      }
+    ],
+    "gpt-6-sol": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-sol.html",
+        "regional": {
+          "short": [2.2,0.22,2.75,11],
+          "long": [4.4,0.44,5.5,16.5]
+        },
+        "global": {
+          "short": [2,0.2,2.5,10],
+          "long": [4,0.4,5,15]
+        }
+      }
+    ],
+    "gpt-5.6-luna": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-luna.html",
+        "regional": {
+          "short": [0.22,0.022,0.275,1.32],
+          "long": [0.44,0.044,0.55,1.98]
+        },
+        "global": {
+          "short": [0.2,0.02,0.25,1.2],
+          "long": [0.4,0.04,0.5,1.8]
+        }
+      }
+    ],
+    "gpt-5.6-sol": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-sol.html",
+        "regional": {
+          "short": [4.4,0.44,5.5,22],
+          "long": [8.8,0.88,11,33]
+        },
+        "global": {
+          "short": [4,0.4,5,20],
+          "long": [8,0.8,10,30]
+        }
+      }
+    ],
+    "gpt-5.6-terra": [
+      {
+        "from": null,
+        "above": 272000,
+        "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-terra.html",
+        "regional": {
+          "short": [2.2,0.22,2.75,13.2],
+          "long": [4.4,0.44,5.5,19.8]
+        },
+        "global": {
+          "short": [2,0.2,2.5,12],
+          "long": [4,0.4,5,18]
+        }
+      }
+    ]
+  }
+}

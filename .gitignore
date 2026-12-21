@@ -1,0 +1,33 @@
+# Local sessions, credentials and gateway exports
+.codex/
+.env
+.env.*
+*.pem
+*.key
+auth.json
+config.toml
+hooks.json
+models.json
+*.jsonl
+*.sqlite*
+*.db
+*.log
+prices.local.json
+previous-session-cost-*/
+sessions/
+archived_sessions/
+
+# Generated files and developer tools
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.zip
+.DS_Store
+*.swp
+.idea/
+.vscode/

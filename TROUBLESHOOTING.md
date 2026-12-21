@@ -29,7 +29,7 @@ Check for two copies of the handler in user, plugin or project hooks. The global
 
 The first is a [built-in field](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/tui/src/bottom_pane/status_line_setup.rs) that needs backend cost data. Open `/statusline` and scroll to the top. Select **Choose a status line provider → Session cost**. It is a separate provider.
 
-If the entry is missing, check `codex --version` and `codex mcp get session-cost-footer` locally. The executable and path must exist on the machine running the CLI. Verify the [registration command](README.md#cli-footer-setup), restart the CLI, and check `/mcp` for startup errors. If the provider menu itself is missing, check whether `tui_extensions_statusline` is available and enabled in `codex features list`. Older clients and managed policies may hide it. Never post raw configuration or environment output.
+If the entry is missing, check `codex --version` and `codex mcp get session-cost-footer` locally. The executable and path must exist on the machine running the CLI. Verify the [registration command](INSTALL.md#cli-footer-setup), restart the CLI, and check `/mcp` for startup errors. If the provider menu itself is missing, check whether `tui_extensions_statusline` is available and enabled in `codex features list`. Older clients and managed policies may hide it. Never post raw configuration or environment output.
 
 ### The footer lost my Git or PR information
 
@@ -55,7 +55,7 @@ Complete a local turn and wait a few seconds. The provider reads the usage Codex
 
 ## Update or restore a previous version
 
-Run the [upgrade](README.md#updating) from the new source directory, never from a partial download. If Python moved, reinstall with the desired interpreter and review the command. A differing price history is kept as a local override. Do not delete the installed price file to fix a malformed edit. Save a copy outside the repository, correct the invalid row or restore a known-good backup and rerun the check.
+Run the [upgrade](INSTALL.md#updating) from the new source directory, never from a partial download. If Python moved, reinstall with the desired interpreter and review the command. A differing price history is kept as a local override. Do not delete the installed price file to fix a malformed edit. Save a copy outside the repository, correct the invalid row or restore a known-good backup and rerun the check.
 
 To roll back, close Codex, preserve the current install outside the skills folder, and copy the **session-cost** folder from the backup printed by setup into the original skill path. Use the restored installer to register its hook if needed. Review the exact command before trusting it. Keep a compatible footer file if you restore a version that predates the CLI provider. Never restore an entire hooks file over unrelated changes.
 

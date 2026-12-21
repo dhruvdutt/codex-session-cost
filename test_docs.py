@@ -32,6 +32,16 @@ class DocsTests(unittest.TestCase):
                         )
                         self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings])
 
+    def test_readme_install_prompt_and_offline_images(self):
+        doc = (ROOT / "README.md").read_text(encoding="utf-8")
+        prompts = re.findall(r"```text\n(.*?)\n```", doc, re.S)
+        self.assertEqual(len(prompts), 1)
+        for word in ("INSTALL.md", "/statusline", "update"):
+            self.assertIn(word, prompts[0])
+        for link in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", doc):
+            self.assertIn(link, setup.FILES)
+            self.assertTrue(link.startswith("assets/"))
+
     def test_custom_examples(self):
         guide = (ROOT / "GATEWAYS.md").read_text(encoding="utf-8")
         snippets = re.findall(r"```json\n(.*?)\n```", guide, re.S)

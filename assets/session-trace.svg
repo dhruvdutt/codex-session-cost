@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="392" viewBox="0 0 1100 392" role="img" aria-labelledby="title description">
+  <title id="title">Example session cost by turn</title>
+  <desc id="description">Four turns cost $0.22, $0.70, $0.67 and $0.25. Turn 2 includes $0.20 for a subagent. Turn 3 includes $0.22 for another. The session total is $1.84, including $0.42 in subagent costs. The horizontal axis measures cumulative dollars.</desc>
+  <defs>
+    <style>
+      text {font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;}
+      .label {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 19px; fill: #435573;}
+      .tick {font-size: 16px; fill: #687995;}
+      .main {fill: #194DAE; font-size: 19px;}
+      .worker {fill: #7538AA; font-size: 18px;}
+      .sum {fill: #0E203A; font-weight: 700;}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1098" height="390" rx="16" fill="#FFFFFF" stroke="#D7E1EF" stroke-width="2"/>
+  <g class="label">
+    <text x="26" y="46" class="label" font-weight="600">Example session</text>
+    <text x="194" y="48" font-size="29" class="sum">$1.84</text>
+    <rect x="570" y="31" width="15" height="15" rx="4" fill="#4888F4"/>
+    <text x="595" y="45" class="label">Main chat</text>
+    <text x="691" y="45" class="sum">$1.42</text>
+    <rect x="820" y="31" width="15" height="15" rx="4" fill="#AA70DD"/>
+    <text x="845" y="45" class="label">Subagents</text>
+    <text x="950" y="45" class="sum">$0.42</text>
+  </g>
+  <path d="M2 70H1098V112H2Z" fill="#F7F9FD"/>
+  <path d="M2 70H1098M2 112H1098M2 158H1098M2 204H1098M2 250H1098M2 296H1098M2 342H1098" stroke="#DFE6F0"/>
+  <!-- 500 pixels per USD. A subagent is part of the parent turn, never another increment. -->
+  <g class="tick">
+    <text x="26" y="96">$0</text>
+    <text x="226" y="96" text-anchor="middle">$0.40</text>
+    <text x="426" y="96" text-anchor="middle">$0.80</text>
+    <text x="626" y="96" text-anchor="middle">$1.20</text>
+    <text x="826" y="96" text-anchor="middle">$1.60</text>
+    <text x="946" y="96" text-anchor="middle" fill="#0E203A" font-weight="700">$1.84</text>
+  </g>
+  <path d="M26 105v7M226 105v7M426 105v7M626 105v7M826 105v7M946 105v7" stroke="#8998AD"/>
+  <path d="M226 112V385M426 112V385M626 112V385M826 112V385M946 112V380" stroke="#E2E9F3" stroke-dasharray="4 5"/>
+  <path d="M136 149v18M486 195v64M821 287v64" stroke="#94B5F2" stroke-dasharray="4 3" stroke-width="1.5"/>
+  <g class="main">
+    <rect x="26" y="121" width="110" height="28" rx="5" fill="#DFECFF"/>
+    <text x="36" y="141">Turn 1 <tspan font-weight="bold">$0.22</tspan></text>
+    <rect x="136" y="167" width="350" height="28" rx="5" fill="#DFECFF"/>
+    <text x="146" y="187">Turn 2 <tspan font-weight="bold">$0.70</tspan></text>
+    <rect x="486" y="259" width="335" height="28" rx="5" fill="#DFECFF"/>
+    <text x="496" y="279">Turn 3 <tspan font-weight="bold">$0.67</tspan></text>
+    <rect x="821" y="351" width="125" height="28" rx="5" fill="#DFECFF"/>
+    <text x="831" y="371">Turn 4 <tspan font-weight="bold">$0.25</tspan></text>
+  </g>
+  <g class="worker">
+    <path d="M374 195v24q0 8 8 8h4M699 287v24q0 8 8 8h4" stroke="#B691DF" stroke-width="1.6" fill="none"/>
+    <rect x="386" y="213" width="100" height="28" rx="5" fill="#F0E4FC"/>
+    <text x="396" y="233">Subagent <tspan font-weight="bold">$0.20</tspan></text>
+    <rect x="711" y="305" width="110" height="28" rx="5" fill="#F0E4FC"/>
+    <text x="721" y="325">Subagent <tspan font-weight="bold">$0.22</tspan></text>
+  </g>
+</svg>

@@ -32,4 +32,4 @@ For `$session-cost update prices` or an explicit request to add a model, use ver
 
 ## Installation and troubleshooting
 
-Read [README](README.md) and [troubleshooting](TROUBLESHOOTING.md) for setup, updates, recovery and removal. Only change the installation on request. Leave hook approval to the user. Never request another model turn just to draw a footer.
+Read [the setup guide](INSTALL.md) and [troubleshooting](TROUBLESHOOTING.md) for setup, updates, recovery and removal. Only change the installation on request. Leave hook approval to the user. Never request another model turn just to draw a footer.

@@ -12,6 +12,7 @@ from pathlib import Path
 FILES = (
     "chart.py",
     "test_chart.py",
+    "assets/session-trace.svg",
     "assets/waterfall.svg",
     "assets/cli.png",
     "assets/gateways.png",
@@ -19,6 +20,7 @@ FILES = (
     "prices.json",
     "SKILL.md",
     "README.md",
+    "INSTALL.md",
     "MAINTENANCE.md",
     "LICENSE",
     "NOTICE",
@@ -303,7 +305,7 @@ def install(home, here, args):
         print("Removed the session cost hook. The manual skill remains available.")
     elif args.cli_only:
         print(
-            "Installed the skill files. Hooks were left untouched. See README.md for CLI footer registration."
+            "Installed the skill files. Hooks were left untouched. See INSTALL.md for CLI footer registration."
         )
     elif args.upgrade and updated == original:
         print("Skill up to date. Hook settings unchanged. Restart Codex.")

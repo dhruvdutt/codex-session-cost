@@ -26,6 +26,8 @@ FILES = (
     "docs/assets/session-trace.svg",
     "docs/assets/waterfall.svg",
     "docs/assets/cli.png",
+    "docs/assets/codex-cli.png",
+    "docs/assets/codex-app.png",
     "docs/assets/gateways.png",
     "tests/__init__.py",
     "tests/test_chart.py",

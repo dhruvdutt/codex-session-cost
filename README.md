@@ -1,10 +1,16 @@
 # Session Cost for Codex
 
-See estimated costs for each turn and its subagents in the **CLI footer** or after each **Desktop** reply.
+Codex estimated costs for session, each turn, subagents in the **Codex CLI** and **Codex App**.
 
 ![Example cost trace. Four turns total $1.84. The $0.20 and $0.22 subagent costs are included in turns 2 and 3.](docs/assets/session-trace.svg)
 
-*Purple amounts are included in the blue turn totals.* [See the CLI screenshot](docs/assets/cli.png)
+**Codex CLI**
+
+![Codex CLI showing estimated costs in the footer](docs/assets/codex-cli.png)
+
+**Codex App**
+
+![Codex App showing a session cost estimate](docs/assets/codex-app.png)
 
 ## Install or update
 
@@ -22,11 +28,11 @@ and what to select in /statusline.
 
 Ask `$session-cost` for a breakdown. [Setup guide](docs/INSTALL.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-## Gateways
+## Supported Gateways
 
 ![LiteLLM, OpenRouter, Amazon Bedrock, Azure OpenAI and Vercel AI Gateway. See supported model formats and custom mappings.](docs/assets/gateways.png)
 
-[Supported models and custom gateways](docs/GATEWAYS.md)
+[All models, custom gateways](docs/GATEWAYS.md)
 
 ## Privacy
 

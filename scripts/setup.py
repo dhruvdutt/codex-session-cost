@@ -9,14 +9,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-RUNTIME = ("chart.py", "cost.py", "footer.py", "prices.json")
+RUNTIME = ("chart.py", "cost.py", "footer.py", "prices.json", "setup.py")
 FILES = (
     *RUNTIME,
-    "setup.py",
     "SKILL.md",
     "README.md",
     "LICENSE",
-    "NOTICE",
+    "docs/NOTICE",
     "docs/INSTALL.md",
     "docs/MAINTENANCE.md",
     "docs/TROUBLESHOOTING.md",
@@ -192,7 +191,7 @@ def prepare(here, dest, stage, upgrade):
         if old["prices.json"] is not None:
             if not upgrade:
                 raise SystemExit(
-                    "Existing installation differs. Run setup.py --upgrade from the extracted folder."
+                    "Existing installation differs. Use the upgrade command in docs/INSTALL.md."
                 )
             try:
                 bundle["prices.json"] = merged_prices(old["prices.json"], bundle["prices.json"])
@@ -350,7 +349,10 @@ def main():
     if not home.is_absolute():
         raise SystemExit("Use an absolute CODEX_HOME.")
     try:
-        install(home.resolve(), Path(__file__).resolve().parent, args)
+        here = Path(__file__).resolve().parent
+        if here.name == "scripts" and (here.parent / "SKILL.md").is_file():
+            here = here.parent
+        install(home.resolve(), here, args)
     except (OSError, subprocess.TimeoutExpired):
         raise SystemExit(
             "Unable to complete setup. Check directory access and the Python interpreter."

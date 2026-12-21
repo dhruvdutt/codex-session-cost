@@ -1,7 +1,7 @@
 """Local cost status line.
 
 Modified from the OpenAI Codex create-statusline starter, Copyright 2025 OpenAI.
-Apache-2.0. See LICENSE and NOTICE.
+Apache-2.0. See LICENSE and docs/NOTICE.
 https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/create-statusline/assets/statusline.py
 
 Changes include a local cost estimate, a per-thread refresh cache, privacy

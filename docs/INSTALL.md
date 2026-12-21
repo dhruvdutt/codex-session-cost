@@ -6,7 +6,7 @@ Use a local Codex client on macOS or Linux and Python 3.9 or newer. Only the Pyt
 
 1. Use the user's checkout or source ZIP if supplied. Otherwise clone [dhruvdutt/codex-session-cost](https://github.com/dhruvdutt/codex-session-cost) into its own folder outside the installation directory.
 2. For updates, use a fresh download or a clean checkout fast-forwarded from the confirmed upstream. Preserve uncommitted changes. If Git has diverged, stop before changing that checkout and use a separate fresh copy. Do not run the update from the stale installed copy.
-3. Inspect the code, Python version and existing installation. Work from the source folder containing `setup.py`. The destination is `skills/session-cost` inside `CODEX_HOME`, normally `~/.codex`. Run the regular installer once for both clients, or follow [Updating](#updating) if an installation exists.
+3. Inspect the code, Python version and existing installation. Work from the repository root containing `scripts/setup.py`. The destination is `skills/session-cost` inside `CODEX_HOME`, normally `~/.codex`. Run the regular installer once for both clients, or follow [Updating](#updating) if an installation exists.
 4. Check the Desktop hook and [CLI registration](#cli-footer-setup) independently. Preserve existing flags and unrelated configuration. If a client is absent, finish the available parts and say what remains.
 5. Verify the files and settings. Tell the user exactly what to review in Desktop and select in the CLI. Leave trust decisions to them. Never print credentials or private configuration.
 
@@ -16,8 +16,8 @@ Choose one installer command from the source folder.
 
 | Where you want the estimate | Run once |
 |---|---|
-| Desktop or both clients | `python3 -IB setup.py` |
-| CLI footer only | `python3 -IB setup.py --cli-only` |
+| Desktop or both clients | `python3 -IB scripts/setup.py` |
+| CLI footer only | `python3 -IB scripts/setup.py --cli-only` |
 
 **Desktop** · Restart Codex. Under **Settings → Hooks** or **Review hooks**, inspect and trust the **Session cost · local estimate** command. User-level Stop notices also appear in the CLI. The CLI-only installer leaves existing hooks untouched.
 
@@ -69,7 +69,7 @@ In a local Codex conversation, ask **`$session-cost chart`** to generate a [wate
 Download the new source or update your original checkout. Run the following from the new source folder, then restart Codex.
 
 ```sh
-python3 -IB setup.py --upgrade
+python3 -IB scripts/setup.py --upgrade
 ```
 
 The installer backs up changed installations, preserves hook preferences and aliases, imports missing models and appends dated rates to matching histories. Conflicting local prices stay in place. Review any changed hook. Add `--cli-only` to leave hook settings untouched.
@@ -88,4 +88,4 @@ Use `--remove` instead to remove only the hook. Restart Codex.
 
 ## More help
 
-[Gateways](GATEWAYS.md) · [Troubleshooting and rollback](TROUBLESHOOTING.md) · [Privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [License](../LICENSE) · [Attribution](../NOTICE)
+[Gateways](GATEWAYS.md) · [Troubleshooting and rollback](TROUBLESHOOTING.md) · [Privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [License](../LICENSE) · [Attribution](NOTICE)

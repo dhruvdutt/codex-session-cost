@@ -16,7 +16,7 @@ from unittest.mock import patch
 MAIN = str(uuid.uuid4())
 HERE = Path(__file__).resolve().parents[1]
 RUNTIME = HERE / "scripts" if (HERE / "scripts").is_dir() else HERE
-SPEC = importlib.util.spec_from_file_location("cost_setup", HERE / "setup.py")
+SPEC = importlib.util.spec_from_file_location("cost_setup", RUNTIME / "setup.py")
 setup = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(setup)
 
@@ -34,7 +34,7 @@ class SetupTests(unittest.TestCase):
         )
 
     def run_setup(self, *args, installed=False, expect_error=False):
-        path = (self.dest if installed else HERE) / "setup.py"
+        path = (self.dest if installed else RUNTIME) / "setup.py"
         result = subprocess.run(
             [sys.executable, "-IB", str(path), *args], env=self.env, capture_output=True, text=True
         )
@@ -211,7 +211,7 @@ class SetupTests(unittest.TestCase):
         self.file.write_text("deliberately invalid JSON")
         self.run_setup("--cli-only")
         self.assertTrue((self.dest / "footer.py").is_file())
-        for name in ("LICENSE", "NOTICE", "docs/TROUBLESHOOTING.md", "docs/GATEWAYS.md"):
+        for name in ("LICENSE", "docs/NOTICE", "docs/TROUBLESHOOTING.md", "docs/GATEWAYS.md"):
             self.assertEqual((self.dest / name).read_bytes(), (HERE / name).read_bytes())
         (self.dest / "README.md").write_text("old copy")
         self.run_setup("--upgrade", "--cli-only")
@@ -317,7 +317,7 @@ class HookTests(unittest.TestCase):
         (old / "SKILL.md").write_text("older manual version")
         (old / "cost.py").write_text("# old")
         subprocess.run(
-            [sys.executable, "-IB", str(HERE / "setup.py")],
+            [sys.executable, "-IB", str(RUNTIME / "setup.py")],
             env=self.env,
             check=True,
             capture_output=True,
@@ -354,7 +354,7 @@ class HookTests(unittest.TestCase):
         self.assertNotIn("$0.00", response)
 
     def test_setup_hook_remove(self):
-        setup = [sys.executable, "-IB", str(HERE / "setup.py")]
+        setup = [sys.executable, "-IB", str(RUNTIME / "setup.py")]
         cfg = self.home / "hooks.json"
         other = {"hooks": [{"type": "command", "command": "echo existing"}]}
         cfg.write_text(json.dumps({"hooks": {"Stop": [other]}}))

@@ -20,13 +20,13 @@ The tests use temporary profiles. Avoid running setup against your own profile d
 ```sh
 (
   export CODEX_HOME="$(mktemp -d)"
-  python3 -IB setup.py --cli-only
-  python3 -IB setup.py --upgrade --cli-only
-  python3 -IB setup.py --uninstall
+  python3 -IB scripts/setup.py --cli-only
+  python3 -IB scripts/setup.py --upgrade --cli-only
+  python3 -IB scripts/setup.py --uninstall
 )
 ```
 
-The temporary directory retains the backup. Inspect it before cleaning up. To check style with the optional Ruff developer tool, run `ruff check .` and `ruff format --check .`. Before sharing a commit, run `git diff --cached --check` and a local secret scan such as `gitleaks git --redact .`.
+The temporary directory retains the backup. Inspect it before cleaning up. To check style with the optional Ruff developer tool, run `ruff check --config .github/ruff.toml .` and `ruff format --config .github/ruff.toml --check .`. Before sharing a commit, run `git diff --cached --check` and a local secret scan such as `gitleaks git --redact .`.
 
 ## What to include in a change
 
@@ -36,4 +36,4 @@ The temporary directory retains the backup. Inspect it before cleaning up. To ch
 - For a UI change, test switching threads and unavailable data. If you include screenshots, use a synthetic project, strip embedded metadata, crop personal identifiers and add alt text. A screenshot is optional.
 - Keep the collector offline, the hook nonblocking, and the CLI provider read-only. Avoid new runtime dependencies.
 
-By contributing, you agree that your contributions are licensed under the project's [Apache License 2.0](../LICENSE). Keep applicable attribution in [NOTICE](../NOTICE).
+By contributing, you agree that your contributions are licensed under the project's [Apache License 2.0](../LICENSE). Keep applicable attribution in [NOTICE](NOTICE).

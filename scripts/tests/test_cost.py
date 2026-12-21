@@ -10,8 +10,7 @@ import uuid
 from pathlib import Path
 from unittest.mock import patch
 
-HERE = Path(__file__).resolve().parents[1]
-RUNTIME = HERE / "scripts" if (HERE / "scripts").is_dir() else HERE
+RUNTIME = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RUNTIME))
 import cost  # noqa: E402
 

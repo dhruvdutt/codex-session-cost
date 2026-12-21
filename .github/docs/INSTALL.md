@@ -88,4 +88,4 @@ Use `--remove` instead to remove only the hook. Restart Codex.
 
 ## More help
 
-[Gateways](GATEWAYS.md) · [Troubleshooting and rollback](TROUBLESHOOTING.md) · [Privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [License](../LICENSE) · [Attribution](NOTICE)
+[Gateways](GATEWAYS.md) · [Troubleshooting and rollback](TROUBLESHOOTING.md) · [Privacy](../SECURITY.md) · [Contributing](../CONTRIBUTING.md) · [License](../../LICENSE) · [Attribution](NOTICE)

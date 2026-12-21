@@ -8,8 +8,8 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
-RUNTIME = HERE / "scripts" if (HERE / "scripts").is_dir() else HERE
+RUNTIME = Path(__file__).resolve().parents[1]
+HERE = RUNTIME.parent if RUNTIME.name == "scripts" else RUNTIME
 sys.path.insert(0, str(RUNTIME))
 import chart  # noqa: E402
 
@@ -17,7 +17,7 @@ import chart  # noqa: E402
 class WaterfallTests(unittest.TestCase):
     def test_example_matches_repository(self):
         svg = chart.render(chart.sample(), demo=True)
-        self.assertEqual((HERE / "docs/assets/waterfall.svg").read_text(encoding="utf-8"), svg)
+        self.assertEqual((HERE / ".github/docs/assets/waterfall.svg").read_text(encoding="utf-8"), svg)
         labels = " ".join(ET.fromstring(svg).itertext())
         for label in ("Turn 4", "$0.22", "$0.70", "$0.67", "$0.25", "$1.84", "$1.42", "$0.42"):
             self.assertIn(label, labels)

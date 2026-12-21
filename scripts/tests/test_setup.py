@@ -14,8 +14,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 MAIN = str(uuid.uuid4())
-HERE = Path(__file__).resolve().parents[1]
-RUNTIME = HERE / "scripts" if (HERE / "scripts").is_dir() else HERE
+RUNTIME = Path(__file__).resolve().parents[1]
+HERE = RUNTIME.parent if RUNTIME.name == "scripts" else RUNTIME
 SPEC = importlib.util.spec_from_file_location("cost_setup", RUNTIME / "setup.py")
 setup = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(setup)
@@ -211,7 +211,7 @@ class SetupTests(unittest.TestCase):
         self.file.write_text("deliberately invalid JSON")
         self.run_setup("--cli-only")
         self.assertTrue((self.dest / "footer.py").is_file())
-        for name in ("LICENSE", "docs/NOTICE", "docs/TROUBLESHOOTING.md", "docs/GATEWAYS.md"):
+        for name in ("LICENSE", ".github/docs/NOTICE", ".github/docs/TROUBLESHOOTING.md", ".github/docs/GATEWAYS.md"):
             self.assertEqual((self.dest / name).read_bytes(), (HERE / name).read_bytes())
         (self.dest / "README.md").write_text("old copy")
         self.run_setup("--upgrade", "--cli-only")

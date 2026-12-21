@@ -9,31 +9,37 @@ import sys
 import tempfile
 from pathlib import Path
 
-RUNTIME = ("chart.py", "cost.py", "footer.py", "prices.json", "setup.py")
-FILES = (
-    *RUNTIME,
-    "SKILL.md",
-    "README.md",
-    "LICENSE",
-    "docs/NOTICE",
-    "docs/INSTALL.md",
-    "docs/MAINTENANCE.md",
-    "docs/TROUBLESHOOTING.md",
-    "docs/GATEWAYS.md",
-    "docs/CONTRIBUTING.md",
-    "docs/SECURITY.md",
-    "docs/assets/session-trace.svg",
-    "docs/assets/waterfall.svg",
-    "docs/assets/cli.png",
-    "docs/assets/codex-cli.png",
-    "docs/assets/codex-app.png",
-    "docs/assets/gateways.png",
+RUNTIME = (
+    "chart.py",
+    "cost.py",
+    "footer.py",
+    "prices.json",
+    "setup.py",
     "tests/__init__.py",
     "tests/test_chart.py",
     "tests/test_cost.py",
     "tests/test_setup.py",
     "tests/test_footer.py",
     "tests/test_docs.py",
+)
+FILES = (
+    *RUNTIME,
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    ".github/docs/NOTICE",
+    ".github/docs/INSTALL.md",
+    ".github/docs/MAINTENANCE.md",
+    ".github/docs/TROUBLESHOOTING.md",
+    ".github/docs/GATEWAYS.md",
+    ".github/CONTRIBUTING.md",
+    ".github/SECURITY.md",
+    ".github/docs/assets/session-trace.svg",
+    ".github/docs/assets/waterfall.svg",
+    ".github/docs/assets/cli.png",
+    ".github/docs/assets/codex-cli.png",
+    ".github/docs/assets/codex-app.png",
+    ".github/docs/assets/gateways.png",
 )
 LABEL = "Session cost · local estimate"
 
@@ -191,7 +197,7 @@ def prepare(here, dest, stage, upgrade):
         if old["prices.json"] is not None:
             if not upgrade:
                 raise SystemExit(
-                    "Existing installation differs. Use the upgrade command in docs/INSTALL.md."
+                    "Existing installation differs. Use the upgrade command in .github/docs/INSTALL.md."
                 )
             try:
                 bundle["prices.json"] = merged_prices(old["prices.json"], bundle["prices.json"])
@@ -308,7 +314,7 @@ def install(home, here, args):
         print("Removed the session cost hook. The manual skill remains available.")
     elif args.cli_only:
         print(
-            "Installed the skill files. Hooks were left untouched. See docs/INSTALL.md for CLI footer registration."
+            "Installed the skill files. Hooks were left untouched. See .github/docs/INSTALL.md for CLI footer registration."
         )
     elif args.upgrade and updated == original:
         print("Skill up to date. Hook settings unchanged. Restart Codex.")

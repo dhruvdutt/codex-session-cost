@@ -24,14 +24,14 @@ For `$session-cost chart` or a request for a per-turn SVG, run `cost.py --by-tur
 
 ## Catalog and gateway setup
 
-For `$session-cost check catalog`, feed a saved Codex or LiteLLM model list to `cost.py --check-catalog` on stdin. Use `models.json` in the Codex home by default. If it is absent, ask for a local catalog location. Report missing or ambiguous mappings. Keep private identifiers out of public searches. See [gateway examples](docs/GATEWAYS.md) before editing aliases. A catalog check does not test authorization.
+For `$session-cost check catalog`, feed a saved Codex or LiteLLM model list to `cost.py --check-catalog` on stdin. Use `models.json` in the Codex home by default. If it is absent, ask for a local catalog location. Report missing or ambiguous mappings. Keep private identifiers out of public searches. See [gateway examples](.github/docs/GATEWAYS.md) before editing aliases. A catalog check does not test authorization.
 
 ## Price maintenance
 
-For `$session-cost recheck prices`, read [the maintenance guide](docs/MAINTENANCE.md) and the local price table. Check whether the problem is an ID mismatch first. Compare public OpenAI and AWS rates independently. Cite primary sources. Leave files unchanged for a review.
+For `$session-cost recheck prices`, read [the maintenance guide](.github/docs/MAINTENANCE.md) and the local price table. Check whether the problem is an ID mismatch first. Compare public OpenAI and AWS rates independently. Cite primary sources. Leave files unchanged for a review.
 
 For `$session-cost update prices` or an explicit request to add a model, use verified effective dates, preserve custom rates and old history, and run the documented checks against clean release fixtures. For custom overrides, validate prices and check a synthetic ID with known totals separately. State which entries changed and which remain unsupported. If a model introduces a new billing rule, keep it unpriced until the calculation and tests cover it. Never treat a private deployment name as permission to send it to an external service.
 
 ## Installation and troubleshooting
 
-Read [the setup guide](docs/INSTALL.md) and [troubleshooting](docs/TROUBLESHOOTING.md) for setup, updates, recovery and removal. Only change the installation on request. Leave hook approval to the user. Never request another model turn just to draw a footer.
+Read [the setup guide](.github/docs/INSTALL.md) and [troubleshooting](.github/docs/TROUBLESHOOTING.md) for setup, updates, recovery and removal. Only change the installation on request. Leave hook approval to the user. Never request another model turn just to draw a footer.

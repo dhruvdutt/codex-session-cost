@@ -4,7 +4,7 @@ about: Report an incorrect estimate, missing cost or installation problem
 ---
 
 <!-- Never post real transcripts, keys, private deployment names, paths or billing records.
-For a security vulnerability, follow docs/SECURITY.md instead. -->
+For a security vulnerability, follow .github/SECURITY.md instead. -->
 
 ### Environment
 

@@ -22,8 +22,7 @@ class TestFooter(unittest.TestCase):
         dest = self.root / "skills/session-cost"
         dest.mkdir(parents=True)
         self.dest = dest
-        root = Path(__file__).resolve().parents[1]
-        runtime = root / "scripts" if (root / "scripts").is_dir() else root
+        runtime = Path(__file__).resolve().parents[1]
         for file in ("cost.py", "footer.py", "prices.json"):
             shutil.copyfile(runtime / file, dest / file)
         # The installer preserves the user's route. Test both potential rates on

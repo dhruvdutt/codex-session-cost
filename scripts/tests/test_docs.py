@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ROOT / "scripts" if (ROOT / "scripts").is_dir() else ROOT
+RUNTIME = Path(__file__).resolve().parents[1]
+ROOT = RUNTIME.parent if RUNTIME.name == "scripts" else RUNTIME
 sys.path[:0] = [str(ROOT), str(RUNTIME)]
 import cost  # noqa: E402
 import setup  # noqa: E402
@@ -17,7 +17,7 @@ import setup  # noqa: E402
 
 class DocsTests(unittest.TestCase):
     def test_local_links_exist(self):
-        for doc in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:
+        for doc in [*ROOT.glob("*.md"), *(ROOT / ".github").rglob("*.md")]:
             for url in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
                 if url.startswith("https://"):
                     continue
@@ -41,13 +41,13 @@ class DocsTests(unittest.TestCase):
             self.assertIn(word, prompts[0])
         repo = "https://github.com/dhruvdutt/codex-session-cost"
         self.assertIn(repo, prompts[0].splitlines())
-        self.assertIn(repo, (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8"))
+        self.assertIn(repo, (ROOT / ".github/docs/INSTALL.md").read_text(encoding="utf-8"))
         for link in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", doc):
             self.assertIn(link, setup.FILES)
-            self.assertTrue(link.startswith("docs/assets/"))
+            self.assertTrue(link.startswith(".github/docs/assets/"))
 
     def test_custom_examples(self):
-        guide = (ROOT / "docs/GATEWAYS.md").read_text(encoding="utf-8")
+        guide = (ROOT / ".github/docs/GATEWAYS.md").read_text(encoding="utf-8")
         snippets = re.findall(r"```json\n(.*?)\n```", guide, re.S)
         self.assertGreaterEqual(len(snippets), 2)
         book = cost.load_prices(RUNTIME / "prices.json")
@@ -60,7 +60,7 @@ class DocsTests(unittest.TestCase):
                 cost.load_prices(f)
 
     def test_catalog_sample(self):
-        doc = (ROOT / "docs/GATEWAYS.md").read_text(encoding="utf-8")
+        doc = (ROOT / ".github/docs/GATEWAYS.md").read_text(encoding="utf-8")
         data = doc.split("<<'JSON'\n", 1)[1].split("\nJSON", 1)[0]
         result = subprocess.run(
             [sys.executable, "-IB", str(RUNTIME / "cost.py"), "--check-catalog"],

@@ -4,7 +4,7 @@ This is an independent project. Open issues and proposed changes here for the tr
 
 ## Reproduce the problem
 
-Use the latest source and check [troubleshooting](TROUBLESHOOTING.md) first. Search existing issues. For a pricing report, include a synthetic model ID, tokens, route, expected arithmetic and a public source. Do not include real session logs or credentials. Follow [SECURITY.md](SECURITY.md) for sensitive reports.
+Use the latest source and check [troubleshooting](docs/TROUBLESHOOTING.md) first. Search existing issues. For a pricing report, include a synthetic model ID, tokens, route, expected arithmetic and a public source. Do not include real session logs or credentials. Follow [SECURITY.md](SECURITY.md) for sensitive reports.
 
 ## Develop locally
 
@@ -31,9 +31,9 @@ The temporary directory retains the backup. Inspect it before cleaning up. To ch
 ## What to include in a change
 
 - Keep changes focused, with a concise commit message describing the behavior. Explain any visible trade-off in the pull request.
-- For a new provider, add one representative synthetic ID, at least one similar ID that must stay unpriced, and a pricing test. Document the new format in [GATEWAYS.md](GATEWAYS.md).
-- For a rate change, follow [MAINTENANCE.md](MAINTENANCE.md). Preserve old dates and cite independent sources. Do not change test expectations just to match a calculator result.
+- For a new provider, add one representative synthetic ID, at least one similar ID that must stay unpriced, and a pricing test. Document the new format in [GATEWAYS.md](docs/GATEWAYS.md).
+- For a rate change, follow [MAINTENANCE.md](docs/MAINTENANCE.md). Preserve old dates and cite independent sources. Do not change test expectations just to match a calculator result.
 - For a UI change, test switching threads and unavailable data. If you include screenshots, use a synthetic project, strip embedded metadata, crop personal identifiers and add alt text. A screenshot is optional.
 - Keep the collector offline, the hook nonblocking, and the CLI provider read-only. Avoid new runtime dependencies.
 
-By contributing, you agree that your contributions are licensed under the project's [Apache License 2.0](../LICENSE). Keep applicable attribution in [NOTICE](NOTICE).
+By contributing, you agree that your contributions are licensed under the project's [Apache License 2.0](../LICENSE). Keep applicable attribution in [NOTICE](docs/NOTICE).

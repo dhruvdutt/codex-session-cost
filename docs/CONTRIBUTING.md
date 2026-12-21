@@ -11,7 +11,7 @@ Use the latest source and check [troubleshooting](TROUBLESHOOTING.md) first. Sea
 Use Python 3.9 or newer on macOS or Linux. The runtime and tests use the standard library. From the repository root, run:
 
 ```sh
-python3 -IB cost.py --check-prices prices.json
+python3 -IB scripts/cost.py --check-prices scripts/prices.json
 python3 -IB -m unittest discover -v
 ```
 
@@ -36,4 +36,4 @@ The temporary directory retains the backup. Inspect it before cleaning up. To ch
 - For a UI change, test switching threads and unavailable data. If you include screenshots, use a synthetic project, strip embedded metadata, crop personal identifiers and add alt text. A screenshot is optional.
 - Keep the collector offline, the hook nonblocking, and the CLI provider read-only. Avoid new runtime dependencies.
 
-By contributing, you agree that your contributions are licensed under the project's [Apache License 2.0](LICENSE). Keep applicable attribution in [NOTICE](NOTICE).
+By contributing, you agree that your contributions are licensed under the project's [Apache License 2.0](../LICENSE). Keep applicable attribution in [NOTICE](../NOTICE).

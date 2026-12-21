@@ -22,7 +22,7 @@ With the bundled rates and default route, the first ID has a price, the second h
 
 ## Recognized model names
 
-These examples show how the tracker matches IDs for the 11 models in [prices.json](prices.json). The provider links describe their Codex or Responses integrations. The local catalog check does not exercise those services.
+These examples show how the tracker matches IDs for the 11 models in the bundled `prices.json`. The provider links describe their Codex or Responses integrations. The local catalog check does not exercise those services.
 
 | Provider or format | Example recorded ID | Estimate |
 |---|---|---|

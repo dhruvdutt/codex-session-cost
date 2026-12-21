@@ -9,30 +9,30 @@ import sys
 import tempfile
 from pathlib import Path
 
+RUNTIME = ("chart.py", "cost.py", "footer.py", "prices.json")
 FILES = (
-    "chart.py",
-    "test_chart.py",
-    "assets/session-trace.svg",
-    "assets/waterfall.svg",
-    "assets/cli.png",
-    "assets/gateways.png",
-    "cost.py",
-    "prices.json",
+    *RUNTIME,
+    "setup.py",
     "SKILL.md",
     "README.md",
-    "INSTALL.md",
-    "MAINTENANCE.md",
     "LICENSE",
     "NOTICE",
-    "TROUBLESHOOTING.md",
-    "GATEWAYS.md",
-    "CONTRIBUTING.md",
-    "SECURITY.md",
-    "test_cost.py",
-    "test_setup.py",
-    "setup.py",
-    "footer.py",
-    "test_footer.py",
+    "docs/INSTALL.md",
+    "docs/MAINTENANCE.md",
+    "docs/TROUBLESHOOTING.md",
+    "docs/GATEWAYS.md",
+    "docs/CONTRIBUTING.md",
+    "docs/SECURITY.md",
+    "docs/assets/session-trace.svg",
+    "docs/assets/waterfall.svg",
+    "docs/assets/cli.png",
+    "docs/assets/gateways.png",
+    "tests/__init__.py",
+    "tests/test_chart.py",
+    "tests/test_cost.py",
+    "tests/test_setup.py",
+    "tests/test_footer.py",
+    "tests/test_docs.py",
 )
 LABEL = "Session cost · local estimate"
 
@@ -178,7 +178,9 @@ def merged_prices(existing, packaged):
 
 def prepare(here, dest, stage, upgrade):
     """Stage and validate before touching either the existing package or its hook."""
-    bundle = {name: read(here / name) for name in FILES}
+    # Keep installed runtime paths stable for existing hooks and footer registrations.
+    runtime = here / "scripts" if (here / "scripts").is_dir() else here
+    bundle = {name: read((runtime if name in RUNTIME else here) / name) for name in FILES}
     if not all(bundle.values()):
         raise SystemExit("Incomplete bundle. Extract all files from the ZIP first.")
     old = {name: read(dest / name) for name in FILES}
@@ -195,8 +197,8 @@ def prepare(here, dest, stage, upgrade):
             except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
                 raise SystemExit("Incompatible prices.json. Nothing was replaced.") from None
     stage.mkdir(mode=0o700)
-    (stage / "assets").mkdir(mode=0o700)
     for name, data in bundle.items():
+        (stage / name).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         (stage / name).write_bytes(data)
     check = subprocess.run(
         [
@@ -305,7 +307,7 @@ def install(home, here, args):
         print("Removed the session cost hook. The manual skill remains available.")
     elif args.cli_only:
         print(
-            "Installed the skill files. Hooks were left untouched. See INSTALL.md for CLI footer registration."
+            "Installed the skill files. Hooks were left untouched. See docs/INSTALL.md for CLI footer registration."
         )
     elif args.upgrade and updated == original:
         print("Skill up to date. Hook settings unchanged. Restart Codex.")

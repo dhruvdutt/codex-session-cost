@@ -32,6 +32,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Validate the bundled price file
-        run: python -IB cost.py --check-prices prices.json
+        run: python -IB scripts/cost.py --check-prices scripts/prices.json
       - name: Exercise calculator, installer, docs and footer in temporary profiles
         run: python -IB -m unittest discover -v

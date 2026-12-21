@@ -33,12 +33,12 @@ Add independent expected values to the tests. Cover exact threshold, threshold p
 
 ## Keep examples reproducible
 
-Regenerate the checked-in chart from the bundled synthetic example with `python3 -IB chart.py --example > assets/waterfall.svg`. Do not replace it with a personal session. The CLI capture uses synthetic requests in a disposable Codex home. The Desktop example is the actual Stop hook text from a test run with two replies and one compaction. It is not an app screenshot. If updating provider branding, review each linked asset license and update NOTICE.
+Regenerate the checked-in chart from the bundled synthetic example with `python3 -IB scripts/chart.py --example > docs/assets/waterfall.svg`. Do not replace it with a personal session. The CLI capture uses synthetic requests in a disposable Codex home. The Desktop example is the actual Stop hook text from a test run with two replies and one compaction. It is not an app screenshot. If updating provider branding, review each linked asset license and update NOTICE.
 
 ## Verify a release
 
 ```sh
-python3 -IB cost.py --check-prices prices.json
+python3 -IB scripts/cost.py --check-prices scripts/prices.json
 python3 -IB -m unittest discover -v
 ```
 

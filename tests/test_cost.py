@@ -10,8 +10,9 @@ import uuid
 from pathlib import Path
 from unittest.mock import patch
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parents[1]
+RUNTIME = HERE / "scripts" if (HERE / "scripts").is_dir() else HERE
+sys.path.insert(0, str(RUNTIME))
 import cost  # noqa: E402
 
 MAIN, CHILD, NESTED, OTHER = [str(uuid.uuid4()) for _ in range(4)]
@@ -221,7 +222,7 @@ class Tests(unittest.TestCase):
             call("b", 2, turn="another-turn"),
         )
         output = subprocess.check_output(
-            [sys.executable, "-IB", str(HERE / "cost.py"), "--by-turn"],
+            [sys.executable, "-IB", str(RUNTIME / "cost.py"), "--by-turn"],
             env=dict(
                 HOME=str(self.home),
                 CODEX_HOME=str(self.home),
@@ -335,7 +336,7 @@ class Tests(unittest.TestCase):
             "gpt-5.6-sol": (4, 0.4, 5, 20),
             "gpt-5.6-luna": (0.2, 0.02, 0.25, 1.2),
         }
-        original = cost.load_prices(HERE / "prices.json")
+        original = cost.load_prices(RUNTIME / "prices.json")
         self.assertTrue(set(fixtures) <= set(original["models"]))
         self.assertEqual(set(fixtures), set(original["bedrock"]))
         with (
@@ -552,7 +553,7 @@ class Tests(unittest.TestCase):
         self.assertIsNone(cost.rates_for(MODEL, 1, ""))
 
     def test_packaged_rates(self):
-        book = cost.load_prices(HERE / "prices.json")
+        book = cost.load_prices(RUNTIME / "prices.json")
         for slug, versions in book["models"].items():
             self.assertTrue(slug)
             with patch.dict(cost.RATES, {slug: versions}):
@@ -596,7 +597,7 @@ class Tests(unittest.TestCase):
             "team-astra-us": "us.openai." + MODEL,
         }
         f = self.home / "prices.json"
-        f.write_text(json.dumps(dict(cost.load_prices(HERE / "prices.json"), aliases=aliases)))
+        f.write_text(json.dumps(dict(cost.load_prices(RUNTIME / "prices.json"), aliases=aliases)))
         aliases = cost.load_prices(f)["aliases"]
         with patch.dict(cost.ALIASES, aliases, clear=True):
             for n, (key, route) in enumerate(zip(aliases, [None, "global", "regional"]), 1):
@@ -607,7 +608,7 @@ class Tests(unittest.TestCase):
         for target in ["private/nope", "openai." + MODEL, "team-sol"]:
             f.write_text(
                 json.dumps(
-                    dict(cost.load_prices(HERE / "prices.json"), aliases={"team-sol": target})
+                    dict(cost.load_prices(RUNTIME / "prices.json"), aliases={"team-sol": target})
                 )
             )
             with self.assertRaises(ValueError):

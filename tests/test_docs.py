@@ -8,23 +8,24 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = ROOT / "scripts" if (ROOT / "scripts").is_dir() else ROOT
+sys.path[:0] = [str(ROOT), str(RUNTIME)]
 import cost  # noqa: E402
 import setup  # noqa: E402
 
 
 class DocsTests(unittest.TestCase):
     def test_local_links_exist(self):
-        for doc in ROOT.glob("*.md"):
+        for doc in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]:
             for url in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
                 if url.startswith("https://"):
                     continue
                 path, _, anchor = url.partition("#")
-                target = ROOT / path if path else doc
+                target = (doc.parent / path).resolve() if path else doc
                 with self.subTest(doc=doc.name, url=url):
                     self.assertTrue(target.is_file())
-                    if doc.name in setup.FILES:
+                    if doc.relative_to(ROOT).as_posix() in setup.FILES:
                         self.assertIn(target.relative_to(ROOT).as_posix(), setup.FILES)
                     if anchor:
                         headings = re.findall(
@@ -40,16 +41,16 @@ class DocsTests(unittest.TestCase):
             self.assertIn(word, prompts[0])
         repo = "https://github.com/dhruvdutt/codex-session-cost"
         self.assertIn(repo, prompts[0].splitlines())
-        self.assertIn(repo, (ROOT / "INSTALL.md").read_text(encoding="utf-8"))
+        self.assertIn(repo, (ROOT / "docs/INSTALL.md").read_text(encoding="utf-8"))
         for link in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", doc):
             self.assertIn(link, setup.FILES)
-            self.assertTrue(link.startswith("assets/"))
+            self.assertTrue(link.startswith("docs/assets/"))
 
     def test_custom_examples(self):
-        guide = (ROOT / "GATEWAYS.md").read_text(encoding="utf-8")
+        guide = (ROOT / "docs/GATEWAYS.md").read_text(encoding="utf-8")
         snippets = re.findall(r"```json\n(.*?)\n```", guide, re.S)
         self.assertGreaterEqual(len(snippets), 2)
-        book = cost.load_prices(ROOT / "prices.json")
+        book = cost.load_prices(RUNTIME / "prices.json")
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp) / "prices.json"
             for snippet in snippets:
@@ -59,10 +60,10 @@ class DocsTests(unittest.TestCase):
                 cost.load_prices(f)
 
     def test_catalog_sample(self):
-        doc = (ROOT / "GATEWAYS.md").read_text(encoding="utf-8")
+        doc = (ROOT / "docs/GATEWAYS.md").read_text(encoding="utf-8")
         data = doc.split("<<'JSON'\n", 1)[1].split("\nJSON", 1)[0]
         result = subprocess.run(
-            [sys.executable, "-IB", str(ROOT / "cost.py"), "--check-catalog"],
+            [sys.executable, "-IB", str(RUNTIME / "cost.py"), "--check-catalog"],
             input=data,
             text=True,
             capture_output=True,

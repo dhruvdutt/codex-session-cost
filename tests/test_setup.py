@@ -14,7 +14,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 MAIN = str(uuid.uuid4())
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
+RUNTIME = HERE / "scripts" if (HERE / "scripts").is_dir() else HERE
 SPEC = importlib.util.spec_from_file_location("cost_setup", HERE / "setup.py")
 setup = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(setup)
@@ -210,7 +211,7 @@ class SetupTests(unittest.TestCase):
         self.file.write_text("deliberately invalid JSON")
         self.run_setup("--cli-only")
         self.assertTrue((self.dest / "footer.py").is_file())
-        for name in ("LICENSE", "NOTICE", "TROUBLESHOOTING.md", "GATEWAYS.md"):
+        for name in ("LICENSE", "NOTICE", "docs/TROUBLESHOOTING.md", "docs/GATEWAYS.md"):
             self.assertEqual((self.dest / name).read_bytes(), (HERE / name).read_bytes())
         (self.dest / "README.md").write_text("old copy")
         self.run_setup("--upgrade", "--cli-only")
@@ -339,7 +340,7 @@ class HookTests(unittest.TestCase):
         path = self.fixture_file()
         path.write_text(path.read_text().replace("gpt-6.2-astra", "@demo/team-route"))
         env = dict(self.env, CODEX_THREAD_ID=MAIN)
-        base = [sys.executable, "-IB", str(HERE / "cost.py")]
+        base = [sys.executable, "-IB", str(RUNTIME / "cost.py")]
         summary = subprocess.check_output(base + ["--summary"], env=env, text=True)
         self.assertNotIn("@demo", summary)
         self.assertIsNone(json.loads(summary)["estimated_standard_usd"])

@@ -15,7 +15,7 @@ affiliated with or endorsed by OpenAI, AWS or any gateway provider.
 
 Documentation artwork
 
-The logo strip in assets/gateways.png uses these marks to identify the
+The logo strip in docs/assets/gateways.png uses these marks to identify the
 corresponding products. The respective owners retain their rights.
 The project license does not grant rights to third-party marks.
 
@@ -29,5 +29,5 @@ Vercel, the Vercel design, Next.js and related marks, designs and logos are
 trademarks or registered trademarks of Vercel, Inc. or its affiliates in
 the US and other countries. https://vercel.com/geist/brands
 
-assets/cli.png shows Codex CLI 0.179.0 in an xterm.js terminal, with
+docs/assets/cli.png shows Codex CLI 0.179.0 in an xterm.js terminal, with
 synthetic model output and usage. The terminal is not distributed here.

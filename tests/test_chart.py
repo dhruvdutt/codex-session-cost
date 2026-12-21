@@ -8,15 +8,16 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parents[1]
+RUNTIME = HERE / "scripts" if (HERE / "scripts").is_dir() else HERE
+sys.path.insert(0, str(RUNTIME))
 import chart  # noqa: E402
 
 
 class WaterfallTests(unittest.TestCase):
     def test_example_matches_repository(self):
         svg = chart.render(chart.sample(), demo=True)
-        self.assertEqual((HERE / "assets/waterfall.svg").read_text(encoding="utf-8"), svg)
+        self.assertEqual((HERE / "docs/assets/waterfall.svg").read_text(encoding="utf-8"), svg)
         labels = " ".join(ET.fromstring(svg).itertext())
         for label in ("Turn 4", "$0.22", "$0.70", "$0.67", "$0.25", "$1.84", "$1.42", "$0.42"):
             self.assertIn(label, labels)
@@ -39,7 +40,7 @@ class WaterfallTests(unittest.TestCase):
             secret="<script>private",
         )
         result = subprocess.run(
-            [sys.executable, "-IB", str(HERE / "chart.py"), "--regional"],
+            [sys.executable, "-IB", str(RUNTIME / "chart.py"), "--regional"],
             text=True,
             input=json.dumps(report),
             capture_output=True,

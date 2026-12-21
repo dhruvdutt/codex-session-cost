@@ -309,7 +309,9 @@ def records(path, tid, child, warnings, turn_id=None):
                     gap = True
                     if count(u.get("total_tokens")) and u["total_tokens"] > delta:
                         continue
-                legacy.append((model, u, total, day))
+                # Turn context can be refreshed before an old counter is replayed.
+                # Preserve legacy spend without assigning it to a specific turn.
+                legacy.append((model, u, total, day, None))
                 legacy_seen |= current_turn == turn_id
                 continue
             if (child or fork) and not p.get("thread_id"):
@@ -349,7 +351,12 @@ def records(path, tid, child, warnings, turn_id=None):
                 last = total
             else:
                 last = None
-            calls.append((raw, u, total, day))
+            # A child can outlive its spawning turn. Only explicit root links
+            # associate its calls with a parent turn, never timestamps or order.
+            owner = p.get("root_turn_id") if child else turn
+            if not isinstance(owner, str) or not owner.strip():
+                owner = None
+            calls.append((raw, u, total, day, owner))
             modern_seen |= turn == turn_id
     if turn_id and not (modern_seen if calls else legacy_seen):
         warnings.add("Last turn pending.")
@@ -416,7 +423,41 @@ def price(rates, i, c, w, o):
     return sum(charge_components(rates, i, c, w, o).values())
 
 
-def estimate(home, tid, turn_id=None, *, show_ids=False):
+class TurnCharges:
+    """Accumulate priced calls separately from missing or unpriced data."""
+
+    def __init__(self):
+        self.amount = {"main": 0.0, "workers": 0.0}
+        self.regional = self.amount.copy()
+        self.priced = {"main": 0, "workers": 0}
+        self.unpriced = 0
+        self.missing = set()
+        self.ambiguous = False
+
+    def add(self, group, amount, regional):
+        self.amount[group] += amount
+        self.regional[group] += regional if regional is not None else amount
+        self.priced[group] += 1
+        self.ambiguous |= regional is not None
+
+    def report(self, incomplete):
+        priced = sum(self.priced.values())
+        row = dict(
+            priced_calls=priced,
+            unpriced_calls=self.unpriced,
+            partial=incomplete or not priced or bool(self.missing),
+        )
+        for suffix, amounts in (("", self.amount), ("_if_regional", self.regional)):
+            if suffix and not self.ambiguous:
+                break
+            for group, amount in amounts.items():
+                known = self.priced[group] or (group == "workers" and group not in self.missing)
+                row[group + "_usd" + suffix] = round(amount, 8) if known else None
+            row["usd" + suffix] = round(sum(amounts.values()), 8) if priced else None
+        return row
+
+
+def estimate(home, tid, turn_id=None, *, show_ids=False, by_turn=False):
     warnings = set()
     files = discover(home, tid)
     rows = {}
@@ -429,17 +470,40 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
     recorded_ids = {}
     components = defaultdict(float)
     regional_components = defaultdict(float)
+    # discover() yields the main thread first. Verify worker links against it
+    # before attributing costs. This state exists only during the current read.
+    main_turns = {}
+    latest = TurnCharges()
+    unassigned = TurnCharges()
+    turn_partial = False
     for thread, path in files.items():
         group = "main" if thread == tid else "workers"
         counted = False
+        record_warnings = set()
         try:
             events = records(
-                path, thread, thread != tid, warnings, turn_id if thread == tid else None
+                path, thread, thread != tid, record_warnings, turn_id if thread == tid else None
             )
         except OSError:
             warnings.add("A linked session file could not be read.")
+            turn_partial = True
             continue
-        for raw, u, _, day in events:
+        warnings.update(record_warnings)
+        turn_partial |= bool(record_warnings)
+        if group == "main" and events:
+            # A Stop event for an unflushed turn must never quote an earlier one.
+            candidate = turn_id if turn_id is not None else events[-1][4]
+            for owner in dict.fromkeys(entry[4] for entry in events if entry[4] is not None):
+                # Track every known association, but store only the latest turn's
+                # amounts unless an ordered chart export has been requested.
+                if owner == candidate:
+                    main_turns[owner] = latest
+                else:
+                    main_turns[owner] = TurnCharges() if by_turn else None
+        for raw, u, _, day, owner in events:
+            turn = main_turns.get(owner, unassigned)
+            if turn is unassigned:
+                turn_partial = True
             # Output already includes reasoning. Cached reads and writes are input subsets.
             i, c, w, o = (
                 u.get("input_tokens"),
@@ -449,15 +513,19 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
             )
             if not all(count(x) for x in (i, c, w, o)) or c + w > i:
                 warnings.add("Skipped inconsistent token counts.")
+                if turn is not None:
+                    turn.missing.add(group)
                 continue
             if not (i or o):
                 continue
             if u.get("total_tokens", i + o) != i + o:
                 warnings.add("Token totals disagree. Used reported input and output.")
+                if turn is not None:
+                    turn.missing.add(group)
             if group == "main":
                 last_cache_pct = round(100 * c / i, 2) if i and "cached_input_tokens" in u else None
             model, route = resolve(raw)
-            if show_ids and valid_name(raw):
+            if show_ids and not by_turn and valid_name(raw):
                 recorded_ids[raw] = {
                     "price_key": model if route or model in RATES else None,
                     "route": route,
@@ -485,6 +553,9 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
                 warnings.add("Unpriced model or date. Total excludes unpriced calls.")
                 r["unpriced_calls"] = r.get("unpriced_calls", 0) + 1
                 unpriced += 1
+                if turn is not None:
+                    turn.unpriced += 1
+                    turn.missing.add(group)
                 continue
             base = charge_components(rates, i, c, w, o)
             regional = charge_components(alternative, i, c, w, o) if alternative else base
@@ -492,6 +563,8 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
                 components[category] += value
                 regional_components[category] += regional[category]
             amount = sum(base.values())
+            if turn is not None:
+                turn.add(group, amount, sum(regional.values()) if alternative else None)
             if alternative:
                 delta = sum(regional.values()) - amount
                 regional_delta[group] += delta
@@ -517,6 +590,7 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
             r["usd_if_regional"] = round(r["usd"] + r.pop("regional_delta"), 8)
         r["usd"] = None if r.get("unpriced_calls") == r["calls"] else round(r["usd"], 8)
     amount = sum(totals.values())
+    recent = latest.report(turn_partial)
     result = dict(
         estimated_standard_usd=round(amount, 8) if priced else None,
         main_usd=None
@@ -525,6 +599,11 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
         linked_workers_usd=round(totals["workers"], 8) if workers or len(files) == 1 else None,
         workers_priced=workers,
         workers_found=len(files) - 1,
+        last_turn_usd=recent["usd"],
+        last_turn_partial=recent["partial"],
+        last_turn_priced_calls=recent["priced_calls"],
+        last_turn_unpriced_calls=recent["unpriced_calls"],
+        last_turn_worker_calls=latest.priced["workers"],
         last_main_cache_hit_pct=last_cache_pct,
         components_usd={k: round(v, 8) for k, v in components.items()} if priced else None,
         models=rows,
@@ -533,8 +612,22 @@ def estimate(home, tid, turn_id=None, *, show_ids=False):
         unpriced_calls=unpriced,
         warnings=sorted(warnings),
     )
-    if show_ids:
+    if by_turn:
+        result.pop("models")
+        result["turns"] = [
+            dict(index=index, **charges.report(turn_partial))
+            for index, charges in enumerate(main_turns.values(), 1)
+        ]
+        other = unassigned.report(False)
+        for key in ("priced_calls", "unpriced_calls", "usd", "usd_if_regional"):
+            if key in other:
+                result["unattributed_" + key] = other[key]
+        if not unassigned.missing and not other["priced_calls"]:
+            result["unattributed_usd"] = 0.0
+    elif show_ids:
         result["recorded_ids"] = recorded_ids
+    if latest.ambiguous:
+        result["last_turn_usd_if_regional"] = recent["usd_if_regional"]
     if groups.get("bedrock_auto"):
         result["components_usd_if_regional"] = {
             k: round(v, 8) for k, v in regional_components.items()
@@ -585,6 +678,13 @@ def notice(r):
             if "usd_if_regional" in r
             else f" · includes {money(r['linked_workers_usd'])} in subagents"
         )
+    if r.get("last_turn_usd") is not None:
+        turn_label = "turn subtotal" if r["last_turn_partial"] else "turn"
+        text += f" · {turn_label} ≈ {money(r['last_turn_usd'])}"
+        if "last_turn_usd_if_regional" in r:
+            text += f" global / {money(r['last_turn_usd_if_regional'])} regional"
+    elif r.get("last_turn_unpriced_calls"):
+        text += " · turn unpriced"
     if "Last turn pending." in r["warnings"]:
         text += " · latest turn pending"
     if partial:
@@ -655,10 +755,12 @@ if __name__ == "__main__":
             ) from None
     elif sys.argv[1:] in (["-h"], ["--help"]):
         print(
-            "Usage: python3 cost.py [--summary | --show-ids | --check-catalog | --check-prices FILE | --hook [--banner]]"
+            "Usage: python3 cost.py [--summary | --by-turn | --show-ids | --check-catalog "
+            "| --check-prices FILE | --hook [--banner]]"
         )
         print("With no arguments, estimate the local chat selected by CODEX_THREAD_ID.")
         print("Use --summary to omit individual model and deployment names.")
+        print("Use --by-turn for ordered cost rows without model, thread or turn IDs.")
         print("Read a saved model list from stdin with --check-catalog. No network access.")
     elif "--hook" in sys.argv:
         try:
@@ -667,13 +769,15 @@ if __name__ == "__main__":
             print(
                 json.dumps({"systemMessage": "Session estimate unavailable · check $session-cost"})
             )
-    elif sys.argv[1:] and sys.argv[1:] not in (["--summary"], ["--show-ids"]):
+    elif sys.argv[1:] and sys.argv[1:] not in (["--summary"], ["--show-ids"], ["--by-turn"]):
         raise SystemExit("Unsupported arguments. Try --help.")
     else:
         tid = os.getenv("CODEX_THREAD_ID", "")
         if not ID.fullmatch(tid):
             raise SystemExit("No local Codex thread ID available.")
-        result = estimate(home, tid, show_ids="--show-ids" in sys.argv)
+        result = estimate(
+            home, tid, show_ids="--show-ids" in sys.argv, by_turn="--by-turn" in sys.argv
+        )
         if "--summary" in sys.argv:
             result.pop("models", None)
         print(json.dumps(result, indent=2))

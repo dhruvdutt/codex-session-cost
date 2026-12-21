@@ -58,6 +58,12 @@ def summarize(tid):
         label = "≈" + cost.money(r["estimated_standard_usd"])
         if "usd_if_regional" in r:
             label += " global / " + cost.money(r["usd_if_regional"]) + " regional"
+        if "--show-turn" in sys.argv and r.get("last_turn_usd") is not None:
+            label += " · turn ≈" + cost.money(r["last_turn_usd"])
+            if "last_turn_usd_if_regional" in r:
+                label += " global / " + cost.money(r["last_turn_usd_if_regional"]) + " regional"
+            if r["last_turn_partial"]:
+                label += " (partial)"
         if "--show-cache" in sys.argv and r.get("last_main_cache_hit_pct") is not None:
             label += f" · cache {r['last_main_cache_hit_pct']:.0f}%"
         if r["workers_priced"]:

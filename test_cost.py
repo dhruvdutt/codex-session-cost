@@ -1,6 +1,8 @@
 """Offline synthetic regression tests. No access to the user's chats or settings."""
 
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -33,11 +35,12 @@ def event(kind, **fields):
     return dict(type=kind, timestamp="2026-12-21T00:00:00Z", payload=fields)
 
 
-def call(rid, n, tid=MAIN, model=MODEL):
+def call(rid, n, tid=MAIN, model=MODEL, *, turn="turn", root=None):
     return event(
         "token_usage_record",
         thread_id=tid,
-        turn_id="turn",
+        turn_id=turn,
+        root_turn_id=root,
         model=model,
         response_id=rid,
         usage=USAGE,
@@ -112,6 +115,175 @@ class Tests(unittest.TestCase):
             (r["workers_priced"], r["linked_workers_usd"], r["estimated_standard_usd"]),
             (2, 0.24, 0.36),
         )
+
+    def test_latest_turn_and_explicit_stop_use_recorded_calls(self):
+        self.log(
+            MAIN,
+            None,
+            call("x", 1, turn="private-first"),
+            event("compacted"),
+            call("x", 2, turn="private-second"),
+            call("x", 2, turn="private-second"),
+            call("y", 3, turn="private-second"),
+        )
+        self.log(
+            CHILD,
+            MAIN,
+            call("a", 1, CHILD, turn="worker", root="private-second"),
+            # A late call whose root is the previous turn stays with that turn.
+            call("b", 2, CHILD, turn="worker", root="private-first"),
+        )
+        self.log(NESTED, CHILD, call("c", 1, NESTED, turn="nested", root="private-second"))
+        latest = cost.estimate(self.home, MAIN)
+        first = cost.estimate(self.home, MAIN, "private-first")
+        self.assertEqual(latest["estimated_standard_usd"], 0.72)
+        self.assertEqual(first["estimated_standard_usd"], 0.72)
+        self.assertEqual(first["last_turn_usd"], 0.24)
+        self.assertEqual(latest["last_turn_usd"], 0.48)
+        self.assertEqual(latest["last_turn_worker_calls"], 2)
+        self.assertEqual(latest["last_turn_priced_calls"], 4)
+        self.assertFalse(latest["last_turn_partial"])
+        self.assertTrue(cost.notice(latest).startswith("Session ≈ $0.72"))
+        self.assertIn("turn ≈ $0.48", cost.notice(latest))
+        for private in ("private-first", "private-second", MAIN, CHILD, NESTED):
+            self.assertNotIn(private, json.dumps(latest))
+
+    def test_by_turn_preserves_order_and_both_route_totals(self):
+        self.log(
+            MAIN,
+            None,
+            call("a", 1, turn="z-first"),
+            call("b", 2, model="openai." + MODEL, turn="a-second"),
+            event("compacted"),
+            call("c", 3, turn="z-first"),
+            call("c", 3, turn="z-first"),
+        )
+        self.log(
+            CHILD,
+            MAIN,
+            call("w1", 1, CHILD, root="a-second"),
+            call("w2", 2, CHILD, "openai." + MODEL, root="z-first"),
+            call("w3", 3, CHILD, "openai." + MODEL, root="orphan"),
+        )
+        self.log(NESTED, CHILD, call("w4", 1, NESTED, root="a-second"))
+        report = cost.estimate(self.home, MAIN, show_ids=True, by_turn=True)
+        first, second = report["turns"]
+        self.assertEqual([first["index"], second["index"]], [1, 2])
+        self.assertEqual(first["main_usd"], 0.24)
+        self.assertEqual(first["workers_usd"], 0.12)
+        self.assertEqual(first["workers_usd_if_regional"], 0.132)
+        self.assertEqual(second["main_usd_if_regional"], 0.132)
+        self.assertEqual(second["workers_usd"], 0.24)
+        self.assertTrue(second["partial"])
+        self.assertEqual(report["last_turn_usd"], first["usd"])
+        self.assertEqual(report["unattributed_usd"], 0.12)
+        self.assertEqual(report["unattributed_usd_if_regional"], 0.132)
+        self.assertEqual(report["unattributed_priced_calls"], 1)
+        for suffix, key in (("", "estimated_standard_usd"), ("_if_regional", "usd_if_regional")):
+            charges = sum(row["usd" + suffix] for row in report["turns"])
+            self.assertAlmostEqual(charges + report["unattributed_usd" + suffix], report[key])
+        self.assertNotIn("models", report)
+        self.assertNotIn("recorded_ids", report)
+        self.assertNotIn("turns", cost.estimate(self.home, MAIN))
+
+    def test_by_turn_partial_unknown_and_legacy(self):
+        self.log(
+            MAIN,
+            None,
+            call("a", 1, model="unknown-model", turn="x"),
+            call("b", 2, turn="y"),
+            call("c", 3, turn="z"),
+        )
+        self.log(CHILD, MAIN, call("d", 1, CHILD, "unknown-model", root="y"))
+        report = cost.estimate(self.home, MAIN, by_turn=True)
+        first, second, third = report["turns"]
+        self.assertIsNone(first["usd"])
+        self.assertIsNone(first["main_usd"])
+        self.assertEqual(first["unpriced_calls"], 1)
+        self.assertEqual(second["usd"], 0.12)
+        self.assertIsNone(second["workers_usd"])
+        self.assertTrue(second["partial"])
+        self.assertEqual(third["workers_usd"], 0)
+        self.assertFalse(third["partial"])
+        self.assertNotIn("usd_if_regional", third)
+        self.assertEqual(report["unattributed_usd"], 0)
+        self.log(MAIN, None, event("turn_context", model=MODEL), legacy(1))
+        report = cost.estimate(self.home, MAIN, by_turn=True)
+        self.assertEqual(report["turns"], [])
+        self.assertEqual(report["unattributed_usd"], report["estimated_standard_usd"])
+        self.assertEqual(report["unattributed_unpriced_calls"], 1)
+
+    def test_by_turn_cli_omits_identifiers(self):
+        self.log(
+            MAIN,
+            None,
+            call("private-id", 1, model="private-model", turn="private-turn"),
+            call("b", 2, turn="another-turn"),
+        )
+        output = subprocess.check_output(
+            [sys.executable, "-IB", str(HERE / "cost.py"), "--by-turn"],
+            env=dict(
+                HOME=str(self.home),
+                CODEX_HOME=str(self.home),
+                CODEX_THREAD_ID=MAIN,
+                PATH=os.defpath,
+            ),
+            text=True,
+        )
+        self.assertEqual(len(json.loads(output)["turns"]), 2)
+        for private in (MAIN, "private-", "another-turn", MODEL, "models", "recorded_ids"):
+            self.assertNotIn(private, output)
+
+    def test_turn_excludes_workers_without_a_verified_root(self):
+        self.log(MAIN, None, call("a", 1))
+        self.log(
+            CHILD,
+            MAIN,
+            call("b", 1, CHILD),  # Local turn ID happens to match the owner's.
+            call("c", 2, CHILD, root="unrecognized"),
+            call("d", 3, CHILD, root=["turn"]),
+        )
+        r = cost.estimate(self.home, MAIN)
+        self.assertEqual(r["estimated_standard_usd"], 0.48)
+        self.assertEqual(r["last_turn_usd"], 0.12)
+        self.assertTrue(r["last_turn_partial"])
+        self.assertEqual(r["last_turn_worker_calls"], 0)
+        self.assertIn("turn subtotal", cost.notice(r))
+        self.assertEqual(r["warnings"], [])  # Whole-session attribution is intact.
+
+    def test_turn_pending_missing_and_legacy_ids(self):
+        self.log(MAIN, None, call("a", 1, turn="old"))
+        self.log(CHILD, MAIN, call("b", 1, CHILD, root="pending"))
+        pending = cost.estimate(self.home, MAIN, "pending")
+        self.assertIsNone(pending["last_turn_usd"])
+        self.assertIn("latest turn pending", cost.notice(pending))
+        self.log(MAIN, None, call("a", 1), call("b", 2, turn=None))
+        self.assertIsNone(cost.estimate(self.home, MAIN)["last_turn_usd"])
+        self.log(MAIN, None, event("turn_context", model=MODEL, turn_id="legacy"), legacy(1))
+        self.assertIsNone(cost.estimate(self.home, MAIN, "legacy")["last_turn_usd"])
+
+    def test_turn_ambiguous_rates_and_unpriced_calls(self):
+        self.log(
+            MAIN,
+            None,
+            call("a", 1, turn="old"),
+            call("b", 2, model="openai." + MODEL, turn="new"),
+            call("c", 3, model="unsupported", turn="new"),
+        )
+        self.log(CHILD, MAIN, call("d", 1, CHILD, "us.openai." + MODEL, root="new"))
+        r = cost.estimate(self.home, MAIN)
+        self.assertEqual(r["last_turn_usd"], 0.252)
+        self.assertEqual(r["last_turn_usd_if_regional"], 0.264)
+        self.assertEqual(r["last_turn_unpriced_calls"], 1)
+        self.assertTrue(r["last_turn_partial"])
+        self.assertIn("turn subtotal ≈ $0.25 global / $0.26 regional", cost.notice(r))
+        old = cost.estimate(self.home, MAIN, "old")
+        self.assertNotIn("last_turn_usd_if_regional", old)
+        self.assertFalse(old["last_turn_partial"])
+        self.log(MAIN, None, call("e", 1), call("f", 2, model="unsupported", turn="last"))
+        r = cost.estimate(self.home, MAIN)
+        self.assertIsNone(r["last_turn_usd"])
+        self.assertIn("turn unpriced", cost.notice(r))
 
     def test_unpriced(self):
         self.log(MAIN, None, call("a", 1), call("b", 2, model="unpriced-model"))

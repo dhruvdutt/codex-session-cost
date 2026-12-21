@@ -31,7 +31,7 @@ class TestFooter(unittest.TestCase):
         book["bedrock_route"] = "auto"
         path.write_text(json.dumps(book), encoding="utf-8")
         self.p = subprocess.Popen(
-            [sys.executable, "-ISBu", str(dest / "footer.py"), "--show-cache"],
+            [sys.executable, "-ISBu", str(dest / "footer.py"), "--show-cache", "--show-turn"],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -63,7 +63,7 @@ class TestFooter(unittest.TestCase):
         self.assertEqual(result[0]["uri"], params["uri"])
         return json.loads(result[0]["text"])["children"]
 
-    def log(self, tid, n, model, cached=None):
+    def log(self, tid, n, model, cached=None, turn=None):
         file = self.logs / ("rollout-2026-12-21T12-00-00-" + tid + ".jsonl")
         u = dict(input_tokens=10000, output_tokens=1000, total_tokens=11000)
         if cached is not None:
@@ -71,6 +71,7 @@ class TestFooter(unittest.TestCase):
         payload = dict(
             model=model,
             thread_id=tid,
+            turn_id=turn,
             response_id=str(n),
             thread_token_usage=dict(total_tokens=n * 11000),
             usage=u,
@@ -151,6 +152,12 @@ class TestFooter(unittest.TestCase):
         self.log(tid, 1, "gpt-6.2-sol", cached=1000)
         self.log(tid, 2, "gpt-6.2-sol", cached=9500)
         self.await_label(tid, "cache 95%", 2)
+
+    def test_turn_does_not_repeat_session_total(self):
+        tid = str(uuid.uuid4())
+        self.log(tid, 1, "gpt-6.2-astra", turn="first")
+        self.log(tid, 2, "gpt-6.2-sol", turn="second")
+        self.await_label(tid, "≈$0.15 · turn ≈$0.03", 2)
 
     def test_protocol(self):
         tool = self.request("tools/list", {})["result"]["tools"][0]

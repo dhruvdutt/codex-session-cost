@@ -25,7 +25,7 @@ class DocsTests(unittest.TestCase):
                 with self.subTest(doc=doc.name, url=url):
                     self.assertTrue(target.is_file())
                     if doc.name in setup.FILES:
-                        self.assertIn(target.name, setup.FILES)
+                        self.assertIn(target.relative_to(ROOT).as_posix(), setup.FILES)
                     if anchor:
                         headings = re.findall(
                             r"^#+ (.*)$", target.read_text(encoding="utf-8"), re.M

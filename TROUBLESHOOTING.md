@@ -29,7 +29,7 @@ Check for two copies of the handler in user, plugin or project hooks. The global
 
 The first is a [built-in field](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/tui/src/bottom_pane/status_line_setup.rs) that needs backend cost data. Open `/statusline` and scroll to the top. Select **Choose a status line provider → Session cost**. It is a separate provider.
 
-If the entry is missing, check `codex --version` and `codex mcp get session-cost-footer` locally. The executable and path must exist on the machine running the CLI. Verify the [registration command](README.md#cli-footer), restart the CLI, and check `/mcp` for startup errors. If the provider menu itself is missing, check whether `tui_extensions_statusline` is available and enabled in `codex features list`. Older clients and managed policies may hide it. Never post raw configuration or environment output.
+If the entry is missing, check `codex --version` and `codex mcp get session-cost-footer` locally. The executable and path must exist on the machine running the CLI. Verify the [registration command](README.md#cli-footer-setup), restart the CLI, and check `/mcp` for startup errors. If the provider menu itself is missing, check whether `tui_extensions_statusline` is available and enabled in `codex features list`. Older clients and managed policies may hide it. Never post raw configuration or environment output.
 
 ### The footer lost my Git or PR information
 
@@ -62,3 +62,13 @@ To roll back, close Codex, preserve the current install outside the skills folde
 ## Reporting a bug
 
 Include the app or CLI version, OS, Python version, an anonymized model ID shape and a tiny synthetic example. Describe what you expected. Do not attach real session files, messages, endpoints, account IDs, access tokens or unredacted screenshots. See the repository's security policy for private reports.
+
+## Chart export
+
+Ask `$session-cost chart` from the chat you want to measure. The skill combines `cost.py --by-turn` with `chart.py`. A normal shell outside Codex may lack the thread ID. To test the chart without a live session, run `python3 -IB chart.py --example > example.svg` from the installed directory, choosing a fresh filename.
+
+- The chart groups consecutive turns into at most six steps. A separate grey step covers calls with no confirmed turn. Only explicit worker links affect individual turn bars. The session total already includes those workers.
+- An older log without turn IDs can support a session estimate but no waterfall. Missing records or unpriced calls can make the chart a partial subtotal. A zero or unreconciled subtotal produces no chart.
+- A gateway may hide its Bedrock route. Global is the default for ambiguous calls in the chart. Use `chart.py --regional` for the regional alternative. The two scenarios do not change explicit routes.
+- The CLI shows the latest recorded turn, which can still be running. The Stop hook selects the turn being completed. A manually requested chart can include the beginning of its own turn.
+- The SVG contains no prompts or IDs. Review dollar amounts and turn patterns before sharing. To use a different output filename, specify it in the request.

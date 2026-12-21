@@ -10,6 +10,11 @@ import tempfile
 from pathlib import Path
 
 FILES = (
+    "chart.py",
+    "test_chart.py",
+    "assets/waterfall.svg",
+    "assets/cli.png",
+    "assets/gateways.png",
     "cost.py",
     "prices.json",
     "SKILL.md",
@@ -31,7 +36,7 @@ LABEL = "Session cost · local estimate"
 
 
 def read(path):
-    if path.is_symlink() or (path.exists() and not path.is_file()):
+    if path.parent.is_symlink() or path.is_symlink() or (path.exists() and not path.is_file()):
         raise SystemExit(f"Expected a regular file for {path.name}. Nothing was replaced.")
     return path.read_bytes() if path.exists() else None
 
@@ -188,6 +193,7 @@ def prepare(here, dest, stage, upgrade):
             except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
                 raise SystemExit("Incompatible prices.json. Nothing was replaced.") from None
     stage.mkdir(mode=0o700)
+    (stage / "assets").mkdir(mode=0o700)
     for name, data in bundle.items():
         (stage / name).write_bytes(data)
     check = subprocess.run(

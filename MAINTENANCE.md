@@ -31,6 +31,10 @@ Add its exact ID under `models`. Include the source, effective date, threshold a
 
 Add independent expected values to the tests. Cover exact threshold, threshold plus one, cache reads and writes, dated prices and unknown aliases. Test the full calculator with a synthetic record from each new format. Preserve historical fixtures when a new rate becomes effective. Use a separate change when a new pricing dimension or billing unit needs code support.
 
+## Keep examples reproducible
+
+Regenerate the checked-in chart from the bundled synthetic example with `python3 -IB chart.py --example > assets/waterfall.svg`. Do not replace it with a personal session. The CLI capture uses synthetic requests in a disposable Codex home. The Desktop example is the actual Stop hook text from a test run with two replies and one compaction. It is not an app screenshot. If updating provider branding, review each linked asset license and update NOTICE.
+
 ## Verify a release
 
 ```sh

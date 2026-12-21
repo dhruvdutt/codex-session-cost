@@ -12,3 +12,22 @@ Source: https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/skills/src/a
 The changes in footer.py add cost estimation, thread-aware caching, selected
 status fields and a right-aligned estimate. This independent project is not
 affiliated with or endorsed by OpenAI, AWS or any gateway provider.
+
+Documentation artwork
+
+The diagram in assets/gateways.png uses these marks to identify the
+corresponding products. The respective owners retain their rights.
+The project license does not grant rights to third-party marks.
+
+LiteLLM secondary wordmark: https://www.litellm.ai/brand-assets
+OpenRouter horizontal mark: https://openrouter.ai/brand/
+Amazon Bedrock architecture icon: https://aws.amazon.com/architecture/icons/
+Azure OpenAI service icon: https://learn.microsoft.com/en-us/azure/architecture/icons/
+Microsoft icons are used for documentation only. Microsoft reserves all other rights.
+Cloudflare is a trademark of Cloudflare, Inc.
+Vercel, the Vercel design, Next.js and related marks, designs and logos are
+trademarks or registered trademarks of Vercel, Inc. or its affiliates in
+the US and other countries. https://vercel.com/geist/brands
+
+assets/cli.png shows Codex CLI 0.179.0 in an xterm.js terminal, with
+synthetic model output and usage. The terminal is not distributed here.
